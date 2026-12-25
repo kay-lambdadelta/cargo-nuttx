@@ -43,7 +43,7 @@ firmware-file = "nuttx.uf2"
 board-config = "nsh"
 # Optional target CPU to use for this board
 target-cpu = "cortex-m33"
-# Optional optimization level to use for this board
+# Optional optimization level to use for this board, per package profile overrides take priority over it
 opt-level = "s"
 # Optional command `cargo nuttx run` uses to flash the firmware, the firmware path is appended
 runner = ["picotool", "load", "-x"]

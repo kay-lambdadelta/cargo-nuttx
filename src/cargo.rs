@@ -127,6 +127,7 @@ pub fn run_cargo(invocation: &CargoInvocation) -> Result<Option<Utf8PathBuf>, Bo
         command.arg(format!("--jobs={jobs}"));
     }
 
+    add_opt_level(&mut command, invocation.board_metadata);
     add_rustflags(&mut command, invocation.board_metadata);
     command.args(invocation.extra_args);
 
@@ -171,15 +172,20 @@ fn has_message_format(extra_args: &[String]) -> bool {
         .any(|arg| arg == "--message-format" || arg.starts_with("--message-format="))
 }
 
+/// A rustflag would override the opt levels of `[profile.<name>.package.<package>]`
+fn add_opt_level(command: &mut Command, board_metadata: &BoardSpecificMetadata) {
+    if let Some(opt_level) = &board_metadata.opt_level {
+        command
+            .env("CARGO_PROFILE_DEV_OPT_LEVEL", opt_level)
+            .env("CARGO_PROFILE_RELEASE_OPT_LEVEL", opt_level);
+    }
+}
+
 fn add_rustflags(command: &mut Command, board_metadata: &BoardSpecificMetadata) {
     let mut board_flags = Vec::new();
 
     if let Some(target_cpu) = &board_metadata.target_cpu {
         board_flags.push(format!("-Ctarget-cpu={target_cpu}"));
-    }
-
-    if let Some(opt_level) = &board_metadata.opt_level {
-        board_flags.push(format!("-Copt-level={opt_level}"));
     }
 
     if board_flags.is_empty() {
