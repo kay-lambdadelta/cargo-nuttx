@@ -128,7 +128,7 @@ dependencies = [
 
 [[package]]
 name = "cargo-nuttx"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "blake3",
  "camino",
